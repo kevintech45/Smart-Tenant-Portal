@@ -1,0 +1,816 @@
+<div class="main-container">
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container">
+  <div *ngFor="let t of toasts" class="toast toast-{{t.type}}" [class.hide]="t.hiding">
+    <span class="toast-icon">{{t.icon}}</span>
+    <span>{{t.message}}</span>
+  </div>
+</div>
+
+<!-- ===== TOP HEADER ===== -->
+<div class="top-header">
+  <div class="header-brand">
+    <div class="header-logo">🏨</div>
+    <div>
+      <div class="header-title">Smart Tenant Portal</div>
+      <div class="header-subtitle">Admin Dashboard</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="status-dot">System Online</div>
+    <div class="header-time">
+      <div class="time-display">{{currentTime | date:'HH:mm:ss'}}</div>
+      <div class="date-display">{{currentTime | date:'EEEE, dd MMM yyyy'}}</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BODY ===== -->
+<div class="body-container">
+
+  <!-- ===== SIDEBAR ===== -->
+  <div class="sidebar">
+
+    <div class="sidebar-section-label">Overview</div>
+
+    <button class="menu-btn" [class.active]="currentSection==='dashboard'" (click)="currentSection='dashboard'">
+      <span class="btn-icon">📊</span> Dashboard
+    </button>
+
+    <div class="sidebar-section-label">Management</div>
+
+    <button class="menu-btn" [class.active]="currentSection==='students'" (click)="currentSection='students'">
+      <span class="btn-icon">🎓</span> Students
+      <span class="btn-badge">{{students.length}}</span>
+    </button>
+
+    <button class="menu-btn" [class.active]="currentSection==='rooms'" (click)="currentSection='rooms'">
+      <span class="btn-icon">🛏️</span> Rooms
+      <span class="btn-badge">{{rooms.length}}</span>
+    </button>
+
+    <button class="menu-btn" [class.active]="currentSection==='complaints'" (click)="currentSection='complaints'">
+      <span class="btn-icon">⚠️</span> Complaints
+      <span class="btn-badge">{{complaints.length}}</span>
+    </button>
+
+    <button class="menu-btn" [class.active]="currentSection==='visitors'" (click)="currentSection='visitors'">
+      <span class="btn-icon">👥</span> Visitors
+      <span class="btn-badge">{{visitors.length}}</span>
+    </button>
+
+    <div class="sidebar-section-label">Finance & Admin</div>
+
+    <button class="menu-btn" [class.active]="currentSection==='fees'" (click)="currentSection='fees'">
+      <span class="btn-icon">💰</span> Fees
+    </button>
+
+    <button class="menu-btn" [class.active]="currentSection==='leave'" (click)="currentSection='leave'">
+      <span class="btn-icon">📝</span> Leave
+    </button>
+
+    <div class="sidebar-section-label">Services</div>
+
+    <button class="menu-btn" [class.active]="currentSection==='canteen'" (click)="currentSection='canteen'">
+      <span class="btn-icon">🍽️</span> Canteen
+    </button>
+
+    <button class="menu-btn" [class.active]="currentSection==='notice'" (click)="currentSection='notice'">
+      <span class="btn-icon">📢</span> Notice Board
+    </button>
+
+    <button class="menu-btn" [class.active]="currentSection==='courier'" (click)="currentSection='courier'">
+      <span class="btn-icon">📦</span> Courier
+    </button>
+
+  </div>
+  <!-- /sidebar -->
+
+  <!-- ===== CONTENT AREA ===== -->
+  <div class="content-area">
+
+    <!-- ==================== DASHBOARD ==================== -->
+    <div *ngIf="currentSection==='dashboard'">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">📊</span> Dashboard</div>
+        <div class="page-subtitle">Overview of hostel management system</div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="dashboard-card card-students" (click)="currentSection='students'" style="cursor:pointer">
+          <span class="card-icon">🎓</span>
+          <div class="card-label">Total Students</div>
+          <div class="card-value">{{students.length}}</div>
+          <div class="card-footer">Registered residents</div>
+        </div>
+        <div class="dashboard-card card-rooms" (click)="currentSection='rooms'" style="cursor:pointer">
+          <span class="card-icon">🛏️</span>
+          <div class="card-label">Total Rooms</div>
+          <div class="card-value">{{rooms.length}}</div>
+          <div class="card-footer">{{getOccupiedRooms()}} occupied</div>
+        </div>
+        <div class="dashboard-card card-complaints" (click)="currentSection='complaints'" style="cursor:pointer">
+          <span class="card-icon">⚠️</span>
+          <div class="card-label">Complaints</div>
+          <div class="card-value">{{complaints.length}}</div>
+          <div class="card-footer">Pending resolution</div>
+        </div>
+        <div class="dashboard-card card-visitors" (click)="currentSection='visitors'" style="cursor:pointer">
+          <span class="card-icon">👥</span>
+          <div class="card-label">Visitors</div>
+          <div class="card-value">{{visitors.length}}</div>
+          <div class="card-footer">Total recorded</div>
+        </div>
+        <div class="dashboard-card card-fees" (click)="currentSection='fees'" style="cursor:pointer">
+          <span class="card-icon">💰</span>
+          <div class="card-label">Fee Records</div>
+          <div class="card-value">{{fees.length}}</div>
+          <div class="card-footer">Payment entries</div>
+        </div>
+        <div class="dashboard-card card-leaves" (click)="currentSection='leave'" style="cursor:pointer">
+          <span class="card-icon">📝</span>
+          <div class="card-label">Leave Requests</div>
+          <div class="card-value">{{leaves.length}}</div>
+          <div class="card-footer">Total applications</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STUDENTS ==================== -->
+    <div *ngIf="currentSection==='students'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">🎓</span> Student Management</div>
+        <div class="page-subtitle">Add, update, or remove student records</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">➕ {{id ? 'Update Student' : 'Add New Student'}}</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input [(ngModel)]="name" placeholder="e.g. Rahul Sharma" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Course</label>
+            <input [(ngModel)]="course" placeholder="e.g. B.Tech CS" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Room Number</label>
+            <input [(ngModel)]="roomNumber" placeholder="e.g. 101" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input [(ngModel)]="phone" placeholder="e.g. 9876543210" class="form-input">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button *ngIf="!id" class="btn btn-primary" (click)="addStudent()">
+            ➕ Add Student
+          </button>
+          <button *ngIf="id" class="btn btn-info" (click)="updateStudent()">
+            💾 Update Student
+          </button>
+          <button class="btn btn-ghost" (click)="clearForm()">✕ Clear</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">👥 Student List</div>
+          <div class="table-count">{{students.length}} records</div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Room</th>
+                <th>Phone</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let s of students">
+                <td class="td-id">#{{s.id}}</td>
+                <td><strong>{{s.name}}</strong></td>
+                <td>{{s.course}}</td>
+                <td><span class="badge badge-info">{{s.roomNumber}}</span></td>
+                <td>{{s.phone}}</td>
+                <td>
+                  <div class="action-group">
+                    <button class="action-btn action-edit" (click)="editStudent(s)">✏️ Edit</button>
+                    <button class="action-btn action-delete" (click)="deleteStudent(s.id)">🗑️ Delete</button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="students.length === 0">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <div class="empty-icon">🎓</div>
+                    <p>No students added yet</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ROOMS ==================== -->
+    <div *ngIf="currentSection==='rooms'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">🛏️</span> Room Management</div>
+        <div class="page-subtitle">Manage hostel room inventory and availability</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">➕ Add New Room</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Room Number</label>
+            <input [(ngModel)]="roomNumberInput" placeholder="e.g. 101" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Capacity</label>
+            <input [(ngModel)]="capacity" placeholder="e.g. 3" type="number" class="form-input">
+          </div>
+          <div class="form-group" style="justify-content: flex-end; padding-bottom: 2px;">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="isOccupied">
+              Mark as Occupied
+            </label>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" (click)="addRoom()">➕ Add Room</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">🛏️ Room List</div>
+          <div class="table-count">{{rooms.length}} rooms</div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Room No.</th>
+                <th>Capacity</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of rooms">
+                <td class="td-id">#{{r.id}}</td>
+                <td><strong>Room {{r.roomNumber}}</strong></td>
+                <td>{{r.capacity}} persons</td>
+                <td>
+                  <span class="badge" [ngClass]="r.isOccupied ? 'badge-danger' : 'badge-success'">
+                    {{r.isOccupied ? 'Occupied' : 'Available'}}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="rooms.length === 0">
+                <td colspan="4">
+                  <div class="empty-state">
+                    <div class="empty-icon">🛏️</div>
+                    <p>No rooms added yet</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== COMPLAINTS ==================== -->
+    <div *ngIf="currentSection==='complaints'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">⚠️</span> Complaint Management</div>
+        <div class="page-subtitle">Submit and track student complaints</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">📝 Submit New Complaint</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Student Name</label>
+            <input [(ngModel)]="studentName" placeholder="Student name" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Issue Description</label>
+            <input [(ngModel)]="issue" placeholder="Describe the issue" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select [(ngModel)]="status" class="form-input">
+              <option value="" disabled selected>Select Status</option>
+              <option>Pending</option>
+              <option>In Progress</option>
+              <option>Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-warning" (click)="addComplaint()">⚠️ Submit Complaint</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">📋 Complaints List</div>
+          <div class="table-count">{{complaints.length}} records</div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Issue</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of complaints">
+                <td class="td-id">#{{c.id}}</td>
+                <td><strong>{{c.studentName}}</strong></td>
+                <td>{{c.issue}}</td>
+                <td>
+                  <span class="badge"
+                    [ngClass]="{
+                      'badge-danger': c.status === 'Pending',
+                      'badge-warning': c.status === 'In Progress',
+                      'badge-success': c.status === 'Resolved'
+                    }">{{c.status}}</span>
+                </td>
+              </tr>
+              <tr *ngIf="complaints.length === 0">
+                <td colspan="4">
+                  <div class="empty-state">
+                    <div class="empty-icon">✅</div>
+                    <p>No complaints filed — all clear!</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VISITORS ==================== -->
+    <div *ngIf="currentSection==='visitors'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">👥</span> Visitor Entry</div>
+        <div class="page-subtitle">Log and manage visitor records</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">➕ Add Visitor</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Visitor Name</label>
+            <input [(ngModel)]="visitorName" placeholder="Full name" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Relation</label>
+            <select [(ngModel)]="relation" class="form-input">
+              <option value="" disabled selected>Select Relation</option>
+              <option>Father</option>
+              <option>Mother</option>
+              <option>Friend</option>
+              <option>Relative</option>
+              <option>Courier</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Student to Visit</label>
+            <select [(ngModel)]="studentVisit" class="form-input">
+              <option value="" disabled selected>Select Student</option>
+              <option *ngFor="let s of students" [value]="s.name">{{s.name}}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Purpose of Visit</label>
+            <input [(ngModel)]="purpose" placeholder="Reason for visit" class="form-input">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-success" (click)="addVisitor()">➕ Add Visitor</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">📋 Visitor Log</div>
+          <div class="table-count">{{visitors.length}} records</div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Visitor</th>
+                <th>Student</th>
+                <th>Relation</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let v of visitors">
+                <td class="td-id">#{{v.id}}</td>
+                <td><strong>{{v.visitorName}}</strong></td>
+                <td>{{v.studentName}}</td>
+                <td><span class="badge badge-purple">{{v.relation}}</span></td>
+                <td>{{v.purpose}}</td>
+              </tr>
+              <tr *ngIf="visitors.length === 0">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <div class="empty-icon">👥</div>
+                    <p>No visitors recorded yet</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FEES ==================== -->
+    <div *ngIf="currentSection==='fees'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">💰</span> Fees Payment</div>
+        <div class="page-subtitle">Record and track hostel fee payments</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">💳 Add Payment Record</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Student Name</label>
+            <input [(ngModel)]="feeStudentName" placeholder="Student name" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amount (₹)</label>
+            <input [(ngModel)]="amount" placeholder="e.g. 15000" type="number" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Status</label>
+            <select [(ngModel)]="paymentStatus" class="form-input">
+              <option value="" disabled selected>Select Status</option>
+              <option>Paid</option>
+              <option>Pending</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-success" (click)="addFees()">💳 Submit Payment</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">📜 Payment History</div>
+          <div class="table-count">{{fees.length}} records</div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let f of fees">
+                <td class="td-id">#{{f.id}}</td>
+                <td><strong>{{f.studentName}}</strong></td>
+                <td><strong style="color: var(--accent-green)">₹{{f.amount | number}}</strong></td>
+                <td>{{f.paymentDate | date:'dd MMM yyyy'}}</td>
+                <td>
+                  <span class="badge" [ngClass]="f.status === 'Paid' ? 'badge-success' : 'badge-warning'">
+                    {{f.status}}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="fees.length === 0">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <div class="empty-icon">💰</div>
+                    <p>No payment records yet</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CANTEEN ==================== -->
+    <div *ngIf="currentSection==='canteen'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">🍽️</span> Canteen Menu</div>
+        <div class="page-subtitle">Plan and manage the weekly canteen menu</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">📅 Add Menu for the Day</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Day</label>
+            <select [(ngModel)]="day" class="form-input">
+              <option value="" disabled selected>Select Day</option>
+              <option>Monday</option>
+              <option>Tuesday</option>
+              <option>Wednesday</option>
+              <option>Thursday</option>
+              <option>Friday</option>
+              <option>Saturday</option>
+              <option>Sunday</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">🌅 Breakfast</label>
+            <input [(ngModel)]="breakfast" placeholder="e.g. Poha, Tea" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">☀️ Lunch</label>
+            <input [(ngModel)]="lunch" placeholder="e.g. Dal, Rice, Roti" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🌙 Dinner</label>
+            <input [(ngModel)]="dinner" placeholder="e.g. Paneer Curry, Roti" class="form-input">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" (click)="addMenu()">🍽️ Add Menu</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">📅 Weekly Menu</div>
+          <div class="table-count">{{menus.length}} days</div>
+        </div>
+        <div *ngIf="menus.length > 0" class="canteen-week-grid">
+          <div class="canteen-day-card" *ngFor="let m of menus">
+            <div class="canteen-day-name">{{m.day}}</div>
+            <div class="canteen-meal">
+              <span class="meal-label">🌅 Breakfast</span>
+              <span class="meal-value">{{m.breakfast || '—'}}</span>
+            </div>
+            <div class="canteen-meal">
+              <span class="meal-label">☀️ Lunch</span>
+              <span class="meal-value">{{m.lunch || '—'}}</span>
+            </div>
+            <div class="canteen-meal">
+              <span class="meal-label">🌙 Dinner</span>
+              <span class="meal-value">{{m.dinner || '—'}}</span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="menus.length === 0">
+          <div class="empty-state">
+            <div class="empty-icon">🍽️</div>
+            <p>No menu added yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LEAVE ==================== -->
+    <div *ngIf="currentSection==='leave'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">📝</span> Leave Management</div>
+        <div class="page-subtitle">Apply and track student leave requests</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">📋 Apply for Leave</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Student Name</label>
+            <input [(ngModel)]="leaveStudentName" placeholder="Student name" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reason</label>
+            <input [(ngModel)]="reason" placeholder="Reason for leave" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">From Date</label>
+            <input type="date" [(ngModel)]="fromDate" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">To Date</label>
+            <input type="date" [(ngModel)]="toDate" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select [(ngModel)]="leaveStatus" class="form-input">
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" (click)="applyLeave()">📝 Apply Leave</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">📋 Leave Requests</div>
+          <div class="table-count">{{leaves.length}} records</div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Reason</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let l of leaves">
+                <td class="td-id">#{{l.id}}</td>
+                <td><strong>{{l.studentName}}</strong></td>
+                <td>{{l.fromDate | date:'dd MMM yyyy'}}</td>
+                <td>{{l.toDate | date:'dd MMM yyyy'}}</td>
+                <td>{{l.reason}}</td>
+                <td>
+                  <span class="badge"
+                    [ngClass]="{
+                      'badge-warning': l.status === 'Pending',
+                      'badge-success': l.status === 'Approved',
+                      'badge-danger': l.status === 'Rejected'
+                    }">{{l.status}}</span>
+                </td>
+              </tr>
+              <tr *ngIf="leaves.length === 0">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <p>No leave requests yet</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== NOTICE BOARD ==================== -->
+    <div *ngIf="currentSection==='notice'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">📢</span> Notice Board</div>
+        <div class="page-subtitle">Post and manage important announcements</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">📢 Post New Notice</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Notice Title</label>
+            <input [(ngModel)]="title" placeholder="Enter title" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <input [(ngModel)]="description" placeholder="Notice details" class="form-input">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" (click)="addNotice()">📢 Post Notice</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">📋 Active Notices</div>
+          <div class="table-count">{{notices.length}} notices</div>
+        </div>
+        <div *ngIf="notices.length > 0" class="notice-grid">
+          <div class="notice-item" *ngFor="let n of notices">
+            <div class="notice-title">📌 {{n.title}}</div>
+            <div class="notice-desc">{{n.description}}</div>
+          </div>
+        </div>
+        <div *ngIf="notices.length === 0">
+          <div class="empty-state">
+            <div class="empty-icon">📢</div>
+            <p>No notices posted yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== COURIER ==================== -->
+    <div *ngIf="currentSection==='courier'" class="section-box">
+      <div class="page-header">
+        <div class="page-title"><span class="title-icon">📦</span> Courier Management</div>
+        <div class="page-subtitle">Track parcels and courier deliveries</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">➕ Add Courier Record</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Student Name</label>
+            <input [(ngModel)]="courierStudent" placeholder="Student name" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Courier Company</label>
+            <input [(ngModel)]="company" placeholder="e.g. Amazon, Delhivery" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Received Date & Time</label>
+            <input type="datetime-local" [(ngModel)]="receivedDate" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select [(ngModel)]="courierStatus" class="form-input">
+              <option value="" disabled selected>Select Status</option>
+              <option>Received</option>
+              <option>Pending</option>
+              <option>Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" (click)="addCourier()">📦 Add Courier</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">📋 Courier Records</div>
+          <div class="table-count">{{couriers.length}} records</div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Company</th>
+                <th>Received</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of couriers">
+                <td class="td-id">#{{c.id}}</td>
+                <td><strong>{{c.studentName}}</strong></td>
+                <td>{{c.courierCompany}}</td>
+                <td>{{c.receivedDate | date:'dd MMM yyyy, hh:mm a'}}</td>
+                <td>
+                  <span class="badge"
+                    [ngClass]="{
+                      'badge-success': c.status === 'Delivered',
+                      'badge-info':    c.status === 'Received',
+                      'badge-warning': c.status === 'Pending'
+                    }">{{c.status}}</span>
+                </td>
+              </tr>
+              <tr *ngIf="couriers.length === 0">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <p>No courier records yet</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- /content-area -->
+
+</div>
+<!-- /body-container -->
+
+</div>
+<!-- /main-container -->
